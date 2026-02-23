@@ -1,0 +1,308 @@
+{
+    "info": {
+        "_postman_id": "tillcloud-pos-api",
+        "name": "TillCloud POS API",
+        "description": "Multi-store POS backend – Auth, Stores, Menu, Orders",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000/api"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "store_id",
+            "value": ""
+        },
+        {
+            "key": "item_id",
+            "value": ""
+        },
+        {
+            "key": "order_id",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Register Store",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/auth/register",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Pizza Store Chennai\",\n  \"location\": \"Chennai, Tamil Nadu\",\n  \"owner_email\": \"chennai@pizzastore.com\",\n  \"password\": \"password123\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var res = pm.response.json();",
+                                    "if (res.data && res.data.token) {",
+                                    "  pm.collectionVariables.set('token', res.data.token);",
+                                    "  pm.collectionVariables.set('store_id', res.data.store.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/auth/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"owner_email\": \"chennai@pizzastore.com\",\n  \"password\": \"password123\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Stores",
+            "item": [
+                {
+                    "name": "List All Stores",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/stores"
+                    }
+                },
+                {
+                    "name": "Get Single Store",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/stores/{{store_id}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Menu",
+            "item": [
+                {
+                    "name": "Get Menu",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/stores/{{store_id}}/menu"
+                    }
+                },
+                {
+                    "name": "Add Menu Item – Large Pizza",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var res = pm.response.json();",
+                                    "if (res.data) pm.collectionVariables.set('item_id', res.data.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/menu",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Large Pizza\",\n  \"price\": 12,\n  \"category\": \"Pizza\",\n  \"description\": \"12-inch large pizza with toppings\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Add Menu Item – Garlic Bread",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/menu",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Garlic Bread\",\n  \"price\": 6,\n  \"category\": \"Sides\",\n  \"description\": \"Toasted garlic bread\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Add Menu Item – 1.25L Drink",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/menu",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"1.25L Drink\",\n  \"price\": 5,\n  \"category\": \"Drinks\",\n  \"description\": \"1.25 litre soft drink\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Update Menu Item",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/menu/{{item_id}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"price\": 13.00,\n  \"description\": \"Updated description\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Menu Item",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/menu/{{item_id}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Orders",
+            "item": [
+                {
+                    "name": "Place Order – Normal (no deal)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/orders",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"items\": [\n    { \"item_id\": \"REPLACE_WITH_LARGE_PIZZA_ID\",  \"quantity\": 1 },\n    { \"item_id\": \"REPLACE_WITH_GARLIC_BREAD_ID\", \"quantity\": 1 }\n  ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Place Order – COMBO DEAL ($25)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var res = pm.response.json();",
+                                    "if (res.data) pm.collectionVariables.set('order_id', res.data.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/orders",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"items\": [\n    { \"item_id\": \"REPLACE_WITH_LARGE_PIZZA_ID\",  \"quantity\": 1 },\n    { \"item_id\": \"REPLACE_WITH_GARLIC_BREAD_ID\", \"quantity\": 1 },\n    { \"item_id\": \"REPLACE_WITH_1_25L_DRINK_ID\",  \"quantity\": 1 }\n  ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "List Orders",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/orders"
+                    }
+                },
+                {
+                    "name": "Get Single Order",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/stores/{{store_id}}/orders/{{order_id}}"
+                    }
+                }
+            ]
+        }
+    ]
+}
