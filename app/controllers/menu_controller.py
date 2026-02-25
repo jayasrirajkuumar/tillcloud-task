@@ -9,7 +9,8 @@ from flask import Blueprint, request
 from app.services.menu_service import MenuService
 from app.middleware import (
     success_response, error_response,
-    jwt_required, require_json_fields
+    jwt_required, require_json_fields,
+    validate_store_access
 )
 
 menu_bp = Blueprint("menu", __name__)
@@ -32,6 +33,9 @@ def get_menu(store_id):
 @jwt_required
 @require_json_fields(["name", "price", "category"])
 def add_menu_item(store_id):
+    auth_error = validate_store_access(store_id)
+    if auth_error:
+        return auth_error
     """
     POST /api/stores/<store_id>/menu
     Add a new menu item to this store's menu.
@@ -59,6 +63,9 @@ def add_menu_item(store_id):
 @menu_bp.route("/<string:store_id>/menu/<string:item_id>", methods=["PUT"])
 @jwt_required
 def update_menu_item(store_id, item_id):
+    auth_error = validate_store_access(store_id)
+    if auth_error:
+        return auth_error
     """
     PUT /api/stores/<store_id>/menu/<item_id>
     Update fields on an existing menu item (partial update supported).
@@ -80,6 +87,9 @@ def update_menu_item(store_id, item_id):
 @menu_bp.route("/<string:store_id>/menu/<string:item_id>", methods=["DELETE"])
 @jwt_required
 def delete_menu_item(store_id, item_id):
+    auth_error = validate_store_access(store_id)
+    if auth_error:
+        return auth_error
     """
     DELETE /api/stores/<store_id>/menu/<item_id>
     Soft-delete a menu item (marks is_available = false).

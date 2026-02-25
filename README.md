@@ -223,10 +223,11 @@ The total is automatically set to **$25.00** (vs $23 normal — or more if extra
 
 ---
 
-## 🔒 Multi-Tenant Isolation
-
-Every database query in `menu_item_model.py` and `order_model.py` filters by `store_id`.  
-Store A can never read, modify, or delete Store B's data — the isolation is enforced at the database query level, not just the API level.
+## 🔒 Multi-Tenant Isolation & Security
+- **Store-Scoped Routes**: All resource APIs are scoped under `/api/stores/<store_id>/` to enforce clear ownership.
+- **Authorization Validation**: Every request validates that the `store_id` in the JWT token matches the `store_id` in the URL. If a store tries to access data from another store, the API returns a **403 Forbidden** response.
+- **Data Isolation**: All database queries filter by `store_id`, ensuring no data leakage between tenants.
+- **Clean Prefixes**: Route prefixes are standardized (e.g., `/api/auth`, `/api/stores`) to avoid URL issues like double slashes.
 
 ---
 

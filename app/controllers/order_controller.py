@@ -13,7 +13,8 @@ from flask import Blueprint, request
 from app.services.order_service import OrderService
 from app.services.store_service import StoreService
 from app.middleware import (
-    success_response, error_response, jwt_required, require_json_fields
+    success_response, error_response, jwt_required, require_json_fields,
+    validate_store_access
 )
 
 order_bp = Blueprint("orders", __name__)
@@ -23,6 +24,9 @@ order_bp = Blueprint("orders", __name__)
 @jwt_required
 @require_json_fields(["items"])
 def place_order(store_id):
+    auth_error = validate_store_access(store_id)
+    if auth_error:
+        return auth_error
     """
     POST /api/stores/<store_id>/orders
     Place a new order for a store.
@@ -58,6 +62,9 @@ def place_order(store_id):
 @order_bp.route("/<string:store_id>/orders", methods=["GET"])
 @jwt_required
 def list_orders(store_id):
+    auth_error = validate_store_access(store_id)
+    if auth_error:
+        return auth_error
     """
     GET /api/stores/<store_id>/orders
     List all orders for a store (newest first).
@@ -72,6 +79,9 @@ def list_orders(store_id):
 @order_bp.route("/<string:store_id>/orders/<string:order_id>", methods=["GET"])
 @jwt_required
 def get_order(store_id, order_id):
+    auth_error = validate_store_access(store_id)
+    if auth_error:
+        return auth_error
     """
     GET /api/stores/<store_id>/orders/<order_id>
     Retrieve a single order by ID (store-scoped).
